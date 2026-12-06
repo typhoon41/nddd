@@ -36,10 +36,10 @@ Defined in `Deployment/azure-pipelines.yml` + `Deployment/Templates/build.yaml`.
 
 ```
 GMForce.NDDD/
-├── Concepts/       Base classes: Entity<T>, ValueObject, Enumeration<T>
+├── Concepts/       Base classes: Entity<T>, ValueObject, Enumeration<T>, DomainConflictException
 ├── Contracts/      Interfaces: IDomainEvent, IDispatchEvents, IHandleDomainEvents,
 │                               IStoreEvents, IUnitOfWork, IPaginateRequest, IAuditUser
-├── Abstractions/   Period (sealed record — time range with Contains/InFuture/InPast)
+├── Abstractions/   Period (record, open to derived domain periods — time range with Contains/Overlaps/InFuture/InPast and time-zone factories)
 └── Persistance/    EntityDto (ORM base with domain event collection)
 ```
 
@@ -50,7 +50,8 @@ GMForce.NDDD/
 | `Entity<T>` | Base entity; equality by ID + runtime type; `T` must be a struct |
 | `ValueObject` | Structural equality via `GetAtomicValues()` |
 | `Enumeration<T>` | Type-safe enum with display name and `IComparable` |
-| `Period` | Immutable time range; uses `TimeProvider` for testability |
+| `Period` | Immutable UTC time range; `Duration`, `Overlaps` (touching periods don't overlap), `Within`/`Days` from wall-clock time in a `TimeZoneInfo`, `StartIn`/`EndIn` back to it; uses `TimeProvider` for testability. Not sealed, so a domain can derive its own period |
+| `DomainConflictException` | Base for a broken domain invariant; consumers map it to a conflict answer (409) |
 | `EntityDto` | ORM mapping base; holds `IList<IDomainEvent>` (not persisted) |
 
 ### Contracts (what consumers implement)

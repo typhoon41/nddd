@@ -23,6 +23,24 @@ internal static class PeriodSource
         yield return new TestCaseData(Dates.After, true).SetName("currentTimeAfterEndIsInPast");
     }
 
+    public static IEnumerable<TestCaseData> OverlapsCases()
+    {
+        yield return new TestCaseData(Dates.Before, Dates.Between, true).SetName("overlapsStart");
+        yield return new TestCaseData(Dates.Between, Dates.After, true).SetName("overlapsEnd");
+        yield return new TestCaseData(Dates.Before, Dates.After, true).SetName("containsWholePeriod");
+        yield return new TestCaseData(Dates.Between, Dates.Between, true).SetName("insidePeriod");
+        yield return new TestCaseData(Dates.Before, Dates.Earlier, false).SetName("touchesStart");
+        yield return new TestCaseData(Dates.Later, Dates.After, false).SetName("touchesEnd");
+        yield return new TestCaseData(Dates.Before, Dates.Before, false).SetName("entirelyBefore");
+    }
+
+    public static IEnumerable<TestCaseData> WithinCases()
+    {
+        yield return new TestCaseData(new DateOnly(2026, 1, 15), new DateTimeOffset(2026, 1, 15, 13, 0, 0, TimeSpan.Zero)).SetName("winterIsUtcPlusOne");
+        yield return new TestCaseData(new DateOnly(2026, 7, 15), new DateTimeOffset(2026, 7, 15, 12, 0, 0, TimeSpan.Zero)).SetName("summerIsUtcPlusTwo");
+        yield return new TestCaseData(new DateOnly(2026, 3, 29), new DateTimeOffset(2026, 3, 29, 12, 0, 0, TimeSpan.Zero)).SetName("changeOverDayAfterTheSwitch");
+    }
+
     public static IEnumerable<TestCaseData> InPresentCases()
     {
         yield return new TestCaseData(Dates.Before, false).SetName("currentTimeBeforeRangeIsNotInPresent");

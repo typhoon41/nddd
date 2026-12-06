@@ -60,12 +60,64 @@ internal sealed class PeriodFixture
     }
 
     [Test]
+    public void DurationIsTimeBetweenEnds()
+    {
+        var period = new Period(Dates.KnownStart, Dates.KnownEnd);
+
+        period.Duration.ShouldBe(TimeSpan.FromMinutes(Dates.KnownDurationMinutes));
+    }
+
+    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.OverlapsCases))]
+    public void OverlapsOnlyWhenSharingTime(DateTimeOffset otherStart, DateTimeOffset otherEnd, bool expected)
+    {
+        var period = new Period(Dates.Earlier, Dates.Later);
+
+        period.Overlaps(new Period(otherStart, otherEnd)).ShouldBe(expected);
+    }
+
+    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.WithinCases))]
+    public void WithinConvertsWallClockToUtc(DateOnly day, DateTimeOffset expectedStart)
+    {
+        var period = Period.Within(day, new TimeOnly(14, 0), new TimeOnly(15, 30), Zones.Belgrade);
+
+        period.ShouldBe(new Period(expectedStart, expectedStart.AddMinutes(90)));
+    }
+
+    [Test]
+    public void DaysSpanWholeLocalDays()
+    {
+        var period = Period.Days(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 6), Zones.Belgrade);
+
+        period.ShouldBe(new Period(new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 12, 6, 22, 59, 59, TimeSpan.Zero).AddTicks(TimeSpan.TicksPerSecond - 1)));
+    }
+
+    [Test]
+    public void StartInAndEndInReadWallClockBack()
+    {
+        var period = Period.Within(new DateOnly(2026, 7, 15), new TimeOnly(14, 0), new TimeOnly(15, 30), Zones.Belgrade);
+
+        (period.StartIn(Zones.Belgrade), period.EndIn(Zones.Belgrade))
+            .ShouldBe((new DateTime(2026, 7, 15, 14, 0, 0), new DateTime(2026, 7, 15, 15, 30, 0)));
+    }
+
+    [Test]
+    public void DerivedPeriodKeepsBaseValues()
+    {
+        Period period = new ShiftPeriod(Dates.KnownStart, Dates.KnownEnd, "morning");
+
+        period.InMinutes.ShouldBe(Dates.KnownDurationMinutes);
+    }
+
+    [Test]
     public void ToStringFormatsAsBracketedDateRange()
     {
         var period = new Period(Dates.KnownStart, Dates.KnownEnd);
 
         period.ToString().ShouldBe($"[{period.StartDate:d}, {period.EndDate:d}]");
     }
+
+    private sealed record ShiftPeriod(DateTimeOffset Start, DateTimeOffset End, string Name) : Period(Start, End);
 
     private static TimeProvider FakeTimeAt(DateTimeOffset at)
     {
