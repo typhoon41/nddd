@@ -11,8 +11,8 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
     <File Path="LICENSE" />
-    <File Path="nuget.config" />
     <File Path="README.md" />
+    <File Path="release.json" />
   </Folder>
   <Project Path="GMForce.NDDD/GMForce.NDDD.csproj" />
   <Project Path="GMForce.NDDD.Tests/GMForce.NDDD.Tests.csproj" />
