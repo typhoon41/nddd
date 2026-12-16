@@ -6,15 +6,9 @@ public abstract class ValueObject
 {
     protected abstract IEnumerable<object> GetAtomicValues();
 
-    public static bool operator ==(ValueObject left, ValueObject right)
-    {
-        return left is null ? right is null : left.Equals(right);
-    }
+    public static bool operator ==(ValueObject? left, ValueObject? right) => left?.Equals(right) ?? right is null;
 
-    public static bool operator !=(ValueObject left, ValueObject right)
-    {
-        return !(left == right);
-    }
+    public static bool operator !=(ValueObject? left, ValueObject? right) => !(left == right);
 
     [ExcludeFromCodeCoverage]
     public override bool Equals(object? obj)

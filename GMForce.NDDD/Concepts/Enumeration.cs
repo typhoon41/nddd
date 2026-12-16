@@ -12,11 +12,7 @@ public abstract class Enumeration<T>(T value, string displayName) : IComparable 
     [ExcludeFromCodeCoverage]
     public int CompareTo(object? obj)
     {
-        if (obj == null)
-        {
-            throw new ArgumentNullException(nameof(obj));
-        }
-
+        ArgumentNullException.ThrowIfNull(obj);
         return Value.CompareTo(((Enumeration<T>)obj).Value);
     }
 
@@ -36,13 +32,7 @@ public abstract class Enumeration<T>(T value, string displayName) : IComparable 
 
     public override int GetHashCode() => HashCode.Combine(Value);
 
-    public static bool operator ==(Enumeration<T> lhs, Enumeration<T> rhs)
-    {
-        return lhs is null ? rhs is null : lhs.Equals(rhs);
-    }
+    public static bool operator ==(Enumeration<T>? left, Enumeration<T>? right) => left?.Equals(right) ?? right is null;
 
-    public static bool operator !=(Enumeration<T> lhs, Enumeration<T> rhs)
-    {
-        return !(lhs == rhs);
-    }
+    public static bool operator !=(Enumeration<T>? left, Enumeration<T>? right) => !(left == right);
 }
