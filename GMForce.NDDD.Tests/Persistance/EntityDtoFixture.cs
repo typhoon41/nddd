@@ -1,49 +1,49 @@
-namespace GMForce.NDDD.Tests.Persistance;
+﻿namespace GMForce.NDDD.Tests.Persistance;
 
 internal sealed class EntityDtoFixture
 {
     [Test]
-    public void InitiallyHasNoDomainEvents()
+    public void StartsWithoutDomainEvents()
     {
-        var dto = new ConcreteEntityDto();
+        var dto = new OrderDto();
 
-        dto.DomainEvents.ShouldBeEmpty();
+        dto.DomainEvents.ShouldEqual([]);
     }
 
     [Test]
-    public void AddsDomainEventToCollection()
+    public void AddsDomainEvent()
     {
-        var dto = new ConcreteEntityDto();
-        var @event = A.Fake<IDomainEvent>();
+        var dto = new OrderDto();
 
-        dto.AddDomainEvent(@event);
+        dto.AddDomainEvent(new RecordedEvent(EventNames.OrderPlaced));
 
-        dto.DomainEvents.ShouldHaveSingleItem().ShouldBe(@event);
+        dto.DomainEvents.ShouldEqual([new RecordedEvent(EventNames.OrderPlaced)]);
     }
 
     [Test]
-    public void AddingMultipleEventsPreservesAll()
+    public void KeepsDomainEventsInOrder()
     {
-        var dto = new ConcreteEntityDto();
-        var first = A.Fake<IDomainEvent>();
-        var second = A.Fake<IDomainEvent>();
+        var dto = OrderDtoWith(EventNames.OrderPlaced);
 
-        dto.AddDomainEvent(first);
-        dto.AddDomainEvent(second);
+        dto.AddDomainEvent(new RecordedEvent(EventNames.OrderPaid));
 
-        dto.DomainEvents.ShouldBe(new[] { first, second });
+        dto.DomainEvents.ShouldEqual([new RecordedEvent(EventNames.OrderPlaced), new RecordedEvent(EventNames.OrderPaid)]);
     }
 
     [Test]
     public void ClearsDomainEvents()
     {
-        var dto = new ConcreteEntityDto();
-        dto.AddDomainEvent(A.Fake<IDomainEvent>());
+        var dto = OrderDtoWith(EventNames.OrderPlaced);
 
         dto.ClearDomainEvents();
 
-        dto.DomainEvents.ShouldBeEmpty();
+        dto.DomainEvents.ShouldEqual([]);
+    }
+
+    private static OrderDto OrderDtoWith(string eventName)
+    {
+        var dto = new OrderDto();
+        dto.AddDomainEvent(new RecordedEvent(eventName));
+        return dto;
     }
 }
-
-file sealed record ConcreteEntityDto : EntityDto;

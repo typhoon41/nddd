@@ -3,12 +3,11 @@
         <IsTestProject>true</IsTestProject>
         <IsPackable>false</IsPackable>
         <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
-        <!-- fixtures are instantiated by NUnit via reflection; Should.Throw return is intentionally unused; null-operator tests suppress CA1508 -->
-        <NoWarn>$(NoWarn);IDE0036;CA1812;CA1806;CA1508</NoWarn>
+        <!-- CA1812: NUnit instantiates the internal fixtures through reflection. -->
+        <NoWarn>$(NoWarn);CA1812</NoWarn>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="FakeItEasy" />
-        <PackageReference Include="Shouldly" />
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
         <PackageReference Include="NUnit" />
         <PackageReference Include="NUnit3TestAdapter" />

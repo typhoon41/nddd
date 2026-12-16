@@ -1,4 +1,4 @@
-namespace GMForce.NDDD.Tests.Codebooks;
+﻿namespace GMForce.NDDD.Tests.Codebooks;
 
 internal static class Zones
 {

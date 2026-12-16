@@ -1,86 +1,88 @@
-namespace GMForce.NDDD.Tests.Abstractions;
+﻿namespace GMForce.NDDD.Tests.Abstractions;
 
 internal sealed class PeriodFixture
 {
-    [Test]
-    public void ThrowsWhenStartDateIsAfterEndDate()
-    {
-        Action act = () => new Period(Dates.Later, Dates.Earlier);
-
-        Should.Throw<ArgumentOutOfRangeException>(act);
-    }
+    private static readonly TimeOnly AfternoonStart = new(14, 0);
+    private static readonly TimeOnly AfternoonEnd = new(15, 30);
 
     [Test]
-    public void CreatesWithValidDateRange()
+    public void RejectsStartAfterEnd()
     {
-        var period = new Period(Dates.Earlier, Dates.Later);
+        Action act = () => _ = new Period(Dates.RangeEnd, Dates.RangeStart);
 
-        period.StartDate.ShouldBe(Dates.Earlier);
-        period.EndDate.ShouldBe(Dates.Later);
-    }
-
-    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.ContainsCases))]
-    public void ContainsReflectsDatePosition(DateTimeOffset date, bool expected)
-    {
-        var period = new Period(Dates.Earlier, Dates.Later);
-
-        period.Contains(date).ShouldBe(expected);
-    }
-
-    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.InFutureCases))]
-    public void InFutureReflectsCurrentTime(DateTimeOffset now, bool expected)
-    {
-        var period = new Period(Dates.Earlier, Dates.Later);
-
-        period.InFuture(FakeTimeAt(now)).ShouldBe(expected);
-    }
-
-    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.InPastCases))]
-    public void InPastReflectsCurrentTime(DateTimeOffset now, bool expected)
-    {
-        var period = new Period(Dates.Earlier, Dates.Later);
-
-        period.InPast(FakeTimeAt(now)).ShouldBe(expected);
-    }
-
-    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.InPresentCases))]
-    public void InPresentReflectsCurrentTime(DateTimeOffset now, bool expected)
-    {
-        var period = new Period(Dates.Earlier, Dates.Later);
-
-        period.InPresent(FakeTimeAt(now)).ShouldBe(expected);
+        act.ShouldThrow<ArgumentOutOfRangeException>();
     }
 
     [Test]
-    public void InMinutesCalculatesDuration()
+    public void StoresBoundsInUtc()
     {
-        var period = new Period(Dates.KnownStart, Dates.KnownEnd);
+        var period = new Period(Dates.HourStart.ToOffset(TimeSpan.FromHours(2)), Dates.HourEnd.ToOffset(TimeSpan.FromHours(-5)));
 
-        period.InMinutes.ShouldBe(Dates.KnownDurationMinutes);
+        PeriodBounds.Of(period).ShouldEqual(PeriodBounds.InUtc(Dates.HourStart, Dates.HourEnd));
+    }
+
+    [TestCaseSource(typeof(ContainsSource), nameof(ContainsSource.Cases))]
+    public void ContainsMomentsWithinBounds(MomentData row)
+    {
+        var period = new Period(Dates.RangeStart, Dates.RangeEnd);
+
+        period.Contains(row.Moment).ShouldEqual(row.Expected);
+    }
+
+    [TestCaseSource(typeof(InFutureSource), nameof(InFutureSource.Cases))]
+    public void InFutureBeforeItStarts(MomentData row)
+    {
+        var period = new Period(Dates.RangeStart, Dates.RangeEnd);
+
+        period.InFuture(new FakeTimeProvider(row.Moment)).ShouldEqual(row.Expected);
+    }
+
+    [TestCaseSource(typeof(InPastSource), nameof(InPastSource.Cases))]
+    public void InPastAfterItEnds(MomentData row)
+    {
+        var period = new Period(Dates.RangeStart, Dates.RangeEnd);
+
+        period.InPast(new FakeTimeProvider(row.Moment)).ShouldEqual(row.Expected);
+    }
+
+    [TestCaseSource(typeof(InPresentSource), nameof(InPresentSource.Cases))]
+    public void InPresentWhileItLasts(MomentData row)
+    {
+        var period = new Period(Dates.RangeStart, Dates.RangeEnd);
+
+        period.InPresent(new FakeTimeProvider(row.Moment)).ShouldEqual(row.Expected);
     }
 
     [Test]
-    public void DurationIsTimeBetweenEnds()
+    public void CountsWholeMinutes()
     {
-        var period = new Period(Dates.KnownStart, Dates.KnownEnd);
+        var period = new Period(Dates.HourStart, Dates.HourEnd);
 
-        period.Duration.ShouldBe(TimeSpan.FromMinutes(Dates.KnownDurationMinutes));
+        period.InMinutes.ShouldEqual(Dates.HourInMinutes);
     }
 
-    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.OverlapsCases))]
-    public void OverlapsOnlyWhenSharingTime(DateTimeOffset otherStart, DateTimeOffset otherEnd, bool expected)
+    [Test]
+    public void DurationSpansBothEnds()
     {
-        var period = new Period(Dates.Earlier, Dates.Later);
+        var period = new Period(Dates.HourStart, Dates.HourEnd);
 
-        period.Overlaps(new Period(otherStart, otherEnd)).ShouldBe(expected);
+        period.Duration.ShouldEqual(TimeSpan.FromMinutes(Dates.HourInMinutes));
     }
 
-    [TestCaseSource(typeof(PeriodSource), nameof(PeriodSource.WithinCases))]
-    public void WithinConvertsWallClockToUtc(DateOnly day, DateTimeOffset expectedStart)
+    [TestCaseSource(typeof(OverlapSource), nameof(OverlapSource.Cases))]
+    public void OverlapsOnlyWhenSharingTime(OverlapData row)
     {
-        var period = Period.Within(day, new TimeOnly(14, 0), new TimeOnly(15, 30), Zones.Belgrade);
+        var period = new Period(Dates.RangeStart, Dates.RangeEnd);
 
-        period.ShouldBe(new Period(expectedStart, expectedStart.AddMinutes(90)));
+        period.Overlaps(new Period(row.OtherStart, row.OtherEnd)).ShouldEqual(row.Expected);
+    }
+
+    [TestCaseSource(typeof(WithinSource), nameof(WithinSource.Cases))]
+    public void WithinConvertsWallClockToUtc(WithinData row)
+    {
+        var period = Period.Within(row.Day, AfternoonStart, AfternoonEnd, Zones.Belgrade);
+
+        PeriodBounds.Of(period).ShouldEqual(PeriodBounds.InUtc(row.ExpectedStart, row.ExpectedStart.AddMinutes(90)));
     }
 
     [Test]
@@ -88,41 +90,32 @@ internal sealed class PeriodFixture
     {
         var period = Period.Days(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 6), Zones.Belgrade);
 
-        period.ShouldBe(new Period(new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero),
-            new DateTimeOffset(2026, 12, 6, 22, 59, 59, TimeSpan.Zero).AddTicks(TimeSpan.TicksPerSecond - 1)));
+        PeriodBounds.Of(period).ShouldEqual(PeriodBounds.InUtc(new DateTimeOffset(2026, 11, 30, 23, 0, 0, TimeSpan.Zero),
+            new DateTimeOffset(2026, 12, 6, 23, 0, 0, TimeSpan.Zero).AddTicks(-1)));
     }
 
     [Test]
-    public void StartInAndEndInReadWallClockBack()
+    public void ReadsWallClockBack()
     {
-        var period = Period.Within(new DateOnly(2026, 7, 15), new TimeOnly(14, 0), new TimeOnly(15, 30), Zones.Belgrade);
+        var period = Period.Within(new DateOnly(2026, 7, 15), AfternoonStart, AfternoonEnd, Zones.Belgrade);
 
-        (period.StartIn(Zones.Belgrade), period.EndIn(Zones.Belgrade))
-            .ShouldBe((new DateTime(2026, 7, 15, 14, 0, 0), new DateTime(2026, 7, 15, 15, 30, 0)));
+        WallClock.Of(period, Zones.Belgrade).ShouldEqual(new WallClock(new DateTime(2026, 7, 15, 14, 0, 0), new DateTime(2026, 7, 15, 15, 30, 0)));
     }
 
     [Test]
-    public void DerivedPeriodKeepsBaseValues()
+    public void DerivedPeriodKeepsBaseRules()
     {
-        Period period = new ShiftPeriod(Dates.KnownStart, Dates.KnownEnd, "morning");
+        Period period = new ShiftPeriod(Dates.HourStart, Dates.HourEnd, "morning");
 
-        period.InMinutes.ShouldBe(Dates.KnownDurationMinutes);
+        period.InMinutes.ShouldEqual(Dates.HourInMinutes);
     }
 
     [Test]
-    public void ToStringFormatsAsBracketedDateRange()
+    [SetCulture("en-US")]
+    public void FormatsAsBracketedDateRange()
     {
-        var period = new Period(Dates.KnownStart, Dates.KnownEnd);
+        var period = new Period(Dates.RangeStart, Dates.RangeEnd);
 
-        period.ToString().ShouldBe($"[{period.StartDate:d}, {period.EndDate:d}]");
-    }
-
-    private sealed record ShiftPeriod(DateTimeOffset Start, DateTimeOffset End, string Name) : Period(Start, End);
-
-    private static TimeProvider FakeTimeAt(DateTimeOffset at)
-    {
-        var timeProvider = A.Fake<TimeProvider>();
-        A.CallTo(() => timeProvider.GetUtcNow()).Returns(at);
-        return timeProvider;
+        period.ToString().ShouldEqual("[1/1/2024, 12/31/2026]");
     }
 }
