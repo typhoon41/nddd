@@ -1,7 +1,7 @@
 # Restore, build and test steps the toolkit Build stage runs before it packs the release.
 
 steps:
-  - pwsh: dotnet restore
+  - pwsh: dotnet restore --locked-mode
     displayName: Restore
   - pwsh: dotnet build --configuration Release --no-restore
     displayName: Build

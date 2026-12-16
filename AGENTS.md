@@ -13,7 +13,7 @@ Repo: `https://github.com/typhoon41/nddd`
 ## Commands
 
 ```sh
-dotnet restore                                        # the library's packages.lock.json is enforced
+dotnet restore --locked-mode                          # fails when the library's packages.lock.json is out of date
 dotnet build --configuration Release --no-restore     # warnings are errors
 dotnet test --configuration Release --no-build        # NUnit, GMForce.NDDD.Tests
 dotnet pack GMForce.NDDD --configuration Release      # local check only; CI packs the release
