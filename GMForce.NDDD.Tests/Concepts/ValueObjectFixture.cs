@@ -9,6 +9,22 @@ internal sealed class ValueObjectFixture
     }
 
     [Test]
+    public void ExtraAtomicValueBreaksEquality()
+    {
+        var longer = new Tags(Names.First, Names.Second);
+
+        longer.Equals(new Tags(Names.First)).ShouldBeFalse();
+    }
+
+    [Test]
+    public void HashesWithoutAtomicValues()
+    {
+        var empty = new Tags();
+
+        empty.GetHashCode().ShouldBe(new Tags().GetHashCode());
+    }
+
+    [Test]
     public void InequalityOperatorIsNegationOfEquality()
     {
         var a = new Money(Amounts.Hundred, Currencies.Eur);
