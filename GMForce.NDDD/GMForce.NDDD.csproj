@@ -2,6 +2,7 @@
     <PropertyGroup>
         <Authors>Nikola Dragićević</Authors>
         <PackageId>GMForce.NDDD</PackageId>
+        <Version>1.0.0</Version>
         <Product>NDDD</Product>
         <Description>Non-Dogmatic Domain-Driven Design building blocks for .NET — entities, value objects, domain events, and more.</Description>
         <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
