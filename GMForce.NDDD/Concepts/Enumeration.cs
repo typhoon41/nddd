@@ -1,6 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-
-namespace GMForce.NDDD.Concepts;
+﻿namespace GMForce.NDDD.Concepts;
 
 public abstract class Enumeration<T>(T value, string displayName) : IComparable where T : IComparable
 {
@@ -10,14 +8,12 @@ public abstract class Enumeration<T>(T value, string displayName) : IComparable 
 
     public override string ToString() => DisplayName;
 
-    [ExcludeFromCodeCoverage]
     public int CompareTo(object? obj)
     {
         ArgumentNullException.ThrowIfNull(obj);
         return Value.CompareTo(((Enumeration<T>)obj).Value);
     }
 
-    [ExcludeFromCodeCoverage]
     public override bool Equals(object? obj)
     {
         if (obj is Enumeration<T> otherValue)

@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Contracts;
 
 namespace GMForce.NDDD.Persistance;
@@ -10,7 +9,6 @@ public abstract record EntityDto
     public IList<IDomainEvent> DomainEvents { get; } = [];
     public Guid Id { get; set; }
 
-    [ExcludeFromCodeCoverage]
     public void AddDomainEvent(IDomainEvent @event) => DomainEvents.Add(@event);
 
     public void ClearDomainEvents() => DomainEvents.Clear();

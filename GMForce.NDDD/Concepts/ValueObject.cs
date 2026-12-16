@@ -1,6 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-
-namespace GMForce.NDDD.Concepts;
+﻿namespace GMForce.NDDD.Concepts;
 
 public abstract class ValueObject
 {
@@ -10,7 +8,6 @@ public abstract class ValueObject
 
     public static bool operator !=(ValueObject? left, ValueObject? right) => !(left == right);
 
-    [ExcludeFromCodeCoverage]
     public override bool Equals(object? obj)
     {
         if (obj == null || obj.GetType() != GetType())
@@ -21,7 +18,6 @@ public abstract class ValueObject
         return GetAtomicValues().SequenceEqual(((ValueObject)obj).GetAtomicValues());
     }
 
-    [ExcludeFromCodeCoverage]
     public override int GetHashCode()
     {
         var hash = new HashCode();

@@ -1,12 +1,9 @@
-﻿using System.Diagnostics.CodeAnalysis;
-
-namespace GMForce.NDDD.Concepts;
+﻿namespace GMForce.NDDD.Concepts;
 
 public abstract class Entity<T>(T id) where T : struct
 {
     public T Id { get; } = id;
 
-    [ExcludeFromCodeCoverage]
     public override bool Equals(object? obj)
     {
         if (obj is not Entity<T> model)
@@ -18,6 +15,5 @@ public abstract class Entity<T>(T id) where T : struct
         return typeMatches && model.Id.Equals(Id);
     }
 
-    [ExcludeFromCodeCoverage]
     public override int GetHashCode() => Id.GetHashCode();
 }
