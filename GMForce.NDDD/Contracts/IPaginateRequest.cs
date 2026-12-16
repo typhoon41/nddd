@@ -1,4 +1,5 @@
 ﻿namespace GMForce.NDDD.Contracts;
+
 public interface IPaginateRequest
 {
     int PageNumber { get; set; }

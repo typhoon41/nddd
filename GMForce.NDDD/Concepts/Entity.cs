@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
 namespace GMForce.NDDD.Concepts;
+
 public abstract class Entity<T>(T id) where T : struct
 {
     public T Id { get; } = id;

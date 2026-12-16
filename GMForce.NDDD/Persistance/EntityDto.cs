@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Contracts;
 
 namespace GMForce.NDDD.Persistance;
+
 public abstract record EntityDto
 {
     [NotMapped]
