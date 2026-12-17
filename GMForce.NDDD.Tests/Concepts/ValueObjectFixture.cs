@@ -1,45 +1,36 @@
-namespace GMForce.NDDD.Tests.Concepts;
+﻿namespace GMForce.NDDD.Tests.Concepts;
 
 internal sealed class ValueObjectFixture
 {
-    [TestCaseSource(typeof(ValueObjectSource), nameof(ValueObjectSource.EqualityCases))]
-    public void EqualityOperatorReflectsAtomicValues(ValueObject left, ValueObject right, bool expected)
+    [TestCaseSource(typeof(ValueObjectEqualitySource), nameof(ValueObjectEqualitySource.Cases))]
+    public void EqualityFollowsAtomicValues(ValueObjectEqualityData row)
     {
-        (left == right).ShouldBe(expected);
+        var equal = row.Left == row.Right;
+
+        equal.ShouldEqual(row.Expected);
     }
 
     [Test]
-    public void InequalityOperatorIsNegationOfEquality()
+    public void InequalityNegatesEquality()
     {
-        var a = new Money(Amounts.Hundred, Currencies.Eur);
-        var b = new Money(Amounts.Hundred, Currencies.Usd);
+        var unequal = new Money(Amounts.Hundred, Currencies.Euro) != new Money(Amounts.Hundred, Currencies.UsDollar);
 
-        (a != b).ShouldBeTrue();
+        unequal.ShouldEqual(true);
     }
 
     [Test]
-    public void NullEqualsNull()
+    public void EqualValuesShareHashCode()
     {
-        ValueObject? a = null;
-        ValueObject? b = null;
+        var money = new Money(Amounts.Hundred, Currencies.Euro);
 
-        (a! == b!).ShouldBeTrue();
+        money.GetHashCode().ShouldEqual(new Money(Amounts.Hundred, Currencies.Euro).GetHashCode());
     }
 
     [Test]
-    public void NotEqualToNull()
+    public void HashesWithoutAtomicValues()
     {
-        ValueObject value = new Money(Amounts.Hundred, Currencies.Eur);
+        var empty = new Tags();
 
-        (value == null!).ShouldBeFalse();
-    }
-
-    [Test]
-    public void HashCodeMatchesForEqualValueObjects()
-    {
-        var a = new Money(Amounts.Hundred, Currencies.Eur);
-        var b = new Money(Amounts.Hundred, Currencies.Eur);
-
-        a.GetHashCode().ShouldBe(b.GetHashCode());
+        empty.GetHashCode().ShouldEqual(new Tags().GetHashCode());
     }
 }

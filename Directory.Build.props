@@ -7,9 +7,8 @@
 		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 		<EnableNETAnalyzers>true</EnableNETAnalyzers>
 		<AnalysisLevel>latest</AnalysisLevel>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<LangVersion>latest</LangVersion>
-		<RuntimeIdentifier Condition="'$(NdddRuntime)' != '' AND '$(IsTestProject)' != 'true'">$(NdddRuntime)</RuntimeIdentifier>
 		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 	</PropertyGroup>
 </Project>

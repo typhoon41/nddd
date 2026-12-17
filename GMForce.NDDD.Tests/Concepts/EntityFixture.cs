@@ -1,28 +1,20 @@
-namespace GMForce.NDDD.Tests.Concepts;
+﻿namespace GMForce.NDDD.Tests.Concepts;
 
 internal sealed class EntityFixture
 {
-    [Test]
-    public void EqualWhenSameTypeAndId()
+    [TestCaseSource(typeof(EntityEqualitySource), nameof(EntityEqualitySource.Cases))]
+    public void EqualityFollowsTypeAndId(EntityEqualityData row)
     {
-        var a = new OrderEntity(EntityIds.First);
-        var b = new OrderEntity(EntityIds.First);
+        var equal = row.Entity.Equals(row.Other);
 
-        a.Equals(b).ShouldBeTrue();
-    }
-
-    [TestCaseSource(typeof(EntitySource), nameof(EntitySource.UnequalCases))]
-    public void NotEqualWhenTypeOrIdDiffers(Entity<int> entity, object? other)
-    {
-        entity.Equals(other).ShouldBeFalse();
+        equal.ShouldEqual(row.Expected);
     }
 
     [Test]
-    public void HashCodeMatchesForEqualEntities()
+    public void EqualEntitiesShareHashCode()
     {
-        var a = new OrderEntity(EntityIds.First);
-        var b = new OrderEntity(EntityIds.First);
+        var entity = new OrderEntity(EntityIds.First);
 
-        a.GetHashCode().ShouldBe(b.GetHashCode());
+        entity.GetHashCode().ShouldEqual(new OrderEntity(EntityIds.First).GetHashCode());
     }
 }

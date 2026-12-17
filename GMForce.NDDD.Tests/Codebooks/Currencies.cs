@@ -1,7 +1,7 @@
-namespace GMForce.NDDD.Tests.Codebooks;
+﻿namespace GMForce.NDDD.Tests.Codebooks;
 
 internal static class Currencies
 {
-    public const string Eur = "EUR";
-    public const string Usd = "USD";
+    public const string Euro = "EUR";
+    public const string UsDollar = "USD";
 }

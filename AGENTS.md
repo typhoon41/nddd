@@ -1,36 +1,25 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to agents when working with code in this repository.
 
-## What This Is
+## What this is
 
-`GMForce.NDDD` is a zero-dependency NuGet library providing foundational DDD (Non-Dogmatic Domain-Driven Design) building blocks for .NET 10 applications. It ships pure abstractions and base classes — no framework assumptions, no enforced patterns.
+`GMForce.NDDD`: a zero-dependency NuGet library of Non-Dogmatic Domain-Driven Design building blocks for .NET 11. It
+ships abstractions and base classes only: no framework assumptions, no enforced patterns.
 
-NuGet: `https://www.nuget.org/packages/GMForce.NDDD`  
+NuGet: `https://www.nuget.org/packages/GMForce.NDDD`
 Repo: `https://github.com/typhoon41/nddd`
 
-## Common Commands
+## Commands
 
-```bash
-# Restore (required before build — lock file is enforced)
-dotnet restore -r win-x64
-
-# Build (warnings are treated as errors)
-dotnet build --no-incremental --configuration Release --no-restore
-
-# Pack NuGet package
-dotnet pack
+```sh
+dotnet restore --locked-mode                          # fails when the library's packages.lock.json is out of date
+dotnet build --configuration Release --no-restore     # warnings are errors
+dotnet test --configuration Release --no-build        # NUnit, GMForce.NDDD.Tests
+dotnet pack GMForce.NDDD --configuration Release      # local check only; CI packs the release
 ```
 
-There are no test projects — the library is validated through the Azure Pipelines CI.
-
-## CI/CD
-
-Defined in `Deployment/azure-pipelines.yml` + `Deployment/Templates/build.yaml`.
-
-- **Trigger:** pushes to `main`
-- **Stage 1 — Build:** restore → build → pack → publish artifact (`NDDD-{BuildNumber}.nupkg`)
-- **Stage 2 — NugetPublish:** manual approval gate → push to nuget.org
+CI runs the same restore, build and test (`Deployment/Templates/build.yaml`) before the toolkit packs the package.
 
 ## Architecture
 
@@ -39,46 +28,36 @@ GMForce.NDDD/
 ├── Concepts/       Base classes: Entity<T>, ValueObject, Enumeration<T>, DomainConflictException
 ├── Contracts/      Interfaces: IDomainEvent, IDispatchEvents, IHandleDomainEvents,
 │                               IStoreEvents, IUnitOfWork, IPaginateRequest, IAuditUser
-├── Abstractions/   Period (record, open to derived domain periods — time range with Contains/Overlaps/InFuture/InPast and time-zone factories)
+├── Abstractions/   Period (record, open to derived domain periods)
 └── Persistance/    EntityDto (ORM base with domain event collection)
+GMForce.NDDD.Tests/ Fixtures mirroring the library folders, with Models/, Sources/ and Outcomes/ beside them,
+                    Codebooks/ and the ShouldEqual comparison in Comparison/
 ```
-
-### Core building blocks
 
 | Type | Purpose |
 |------|---------|
 | `Entity<T>` | Base entity; equality by ID + runtime type; `T` must be a struct |
-| `ValueObject` | Structural equality via `GetAtomicValues()` |
-| `Enumeration<T>` | Type-safe enum with display name and `IComparable` |
-| `Period` | Immutable UTC time range; `Duration`, `Overlaps` (touching periods don't overlap), `Within`/`Days` from wall-clock time in a `TimeZoneInfo`, `StartIn`/`EndIn` back to it; uses `TimeProvider` for testability. Not sealed, so a domain can derive its own period |
+| `ValueObject` | Structural equality via `GetAtomicValues()`, in order and count |
+| `Enumeration<T>` | Type-safe enumeration with display name and `IComparable` |
+| `Period` | Immutable UTC time range; `Duration`, `Overlaps` (touching periods don't overlap), `Within`/`Days` from wall-clock time in a `TimeZoneInfo`, `StartIn`/`EndIn` back to it; takes a `TimeProvider` for "now". Not sealed, so a domain can derive its own period |
 | `DomainConflictException` | Base for a broken domain invariant; consumers map it to a conflict answer (409) |
 | `EntityDto` | ORM mapping base; holds `IList<IDomainEvent>` (not persisted) |
 
-### Contracts (what consumers implement)
+Contracts consumers implement: `IDomainEvent` (`Name`, `Data`), `IDispatchEvents`, `IHandleDomainEvents`,
+`IStoreEvents`, `IUnitOfWork` (`SaveChangesAsync`, `CancelSaving`), `IPaginateRequest`, `IAuditUser`.
 
-- **`IDomainEvent`** — marker with `Name` (string) and `Data` (dynamic)
-- **`IDispatchEvents`** — `Task Dispatch(IDomainEvent)`
-- **`IHandleDomainEvents`** — `Task Handle(IDomainEvent, CancellationToken)`
-- **`IStoreEvents`** — `void Add(IDomainEvent)` + `Task Publish()`
-- **`IUnitOfWork`** — `Task<int> SaveChangesAsync(CancellationToken)` + `void CancelSaving()`
-- **`IPaginateRequest`** — `PageNumber`, `PageSize`, `SortBy`, `DescendingSort`
-- **`IAuditUser`** — `string Report()` + `string[] Details()`
+## Editing
 
-## Code Style (enforced by `.editorconfig` + analyzers)
+- Every public type and member is API of a published package. Renaming, removing or changing the behavior of one, or
+  dropping a target framework, is a breaking change (`feat!:` / `fix!:`), released as a major version.
+- Code and tests follow the `code-design`, `dotnet`, `testing` and `nunit` skills of the `conventions@toolkit` plugin.
+  `.editorconfig` and the analyzers (`TreatWarningsAsErrors`, `AnalysisLevel latest`) enforce the style.
+- Package versions live only in `Directory.Packages.props`; the library itself stays without dependencies.
 
-- Accessibility modifiers always required (error)
-- `var` preferred; expression-bodied members encouraged
-- Null-coalescing (`??`) and null-propagation (`?.`) mandatory where applicable
-- File-scoped namespaces
-- Private fields: `_camelCase`; interfaces: `IPrefix`
-- Max line length: 160 characters
-- CRLF line endings, UTF-8 with BOM
-- `TreatWarningsAsErrors: true` — a warning breaks the build
+## Releasing
 
-## Project-wide Settings (`Directory.Build.props`)
-
-- `Nullable: enable`
-- `ImplicitUsings: enable`
-- `LangVersion: latest`
-- `RestorePackagesWithLockFile: true` (lock file must be committed on dependency changes)
-- Central package management via `Directory.Packages.props` (currently empty — zero deps)
+Released through the toolkit `release/` tooling (github.com/typhoon41/toolkit), configured by `release.json` and
+`Deployment/azure-pipelines.yml`. Commit and PR conventions and the version-bump flow are owned by the
+`conventional-commits` and `toolkit-release` skills of the `conventions@toolkit` plugin; follow them instead of a copy
+here. In short: bump `<Version>` in `GMForce.NDDD/GMForce.NDDD.csproj` through a PR; after approval the pipeline
+publishes to nuget.org and creates the `v<version>` tag and GitHub release.

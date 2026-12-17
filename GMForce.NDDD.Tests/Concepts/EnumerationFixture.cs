@@ -1,54 +1,52 @@
-namespace GMForce.NDDD.Tests.Concepts;
+﻿namespace GMForce.NDDD.Tests.Concepts;
 
 internal sealed class EnumerationFixture
 {
     [Test]
     public void ToStringReturnsDisplayName()
     {
-        Priority.Medium.ToString().ShouldBe("Medium");
+        var text = Priority.Medium.ToString();
+
+        text.ShouldEqual("Medium");
     }
 
-    [TestCaseSource(typeof(EnumerationSource), nameof(EnumerationSource.CompareToOrdering))]
-    public void CompareToReflectsValueOrdering(Enumeration<int> left, Enumeration<int> right, int expectedSign)
+    [TestCaseSource(typeof(ComparisonSource), nameof(ComparisonSource.Cases))]
+    public void ComparesByValue(ComparisonData row)
     {
-        Math.Sign(left.CompareTo(right)).ShouldBe(expectedSign);
-    }
+        var sign = Math.Sign(row.Left.CompareTo(row.Right));
 
-    [Test]
-    public void CompareToThrowsForNull()
-    {
-        Action act = () => Priority.Low.CompareTo(null);
-
-        Should.Throw<ArgumentNullException>(act);
-    }
-
-    [TestCaseSource(typeof(EnumerationSource), nameof(EnumerationSource.EqualityCases))]
-    public void EqualityOperatorReflectsTypeAndValue(Enumeration<int> left, Enumeration<int> right, bool expected)
-    {
-        (left == right).ShouldBe(expected);
+        sign.ShouldEqual(row.ExpectedSign);
     }
 
     [Test]
-    public void NotEqualToDifferentConcreteType()
+    public void RejectsComparisonWithNull()
     {
-        var priority = new Priority(2, "Medium");
-        var urgency = new Urgency(2, "Medium");
+        Action act = () => _ = Priority.Low.CompareTo(null);
 
-        priority.Equals(urgency).ShouldBeFalse();
+        act.ShouldThrow<ArgumentNullException>();
+    }
+
+    [TestCaseSource(typeof(EnumerationEqualitySource), nameof(EnumerationEqualitySource.Cases))]
+    public void EqualityFollowsTypeAndValue(EnumerationEqualityData row)
+    {
+        var equal = row.Left == row.Right;
+
+        equal.ShouldEqual(row.Expected);
     }
 
     [Test]
-    public void InequalityOperatorIsNegationOfEquality()
+    public void InequalityNegatesEquality()
     {
-        (Priority.Low != Priority.High).ShouldBeTrue();
+        var unequal = Priority.Low != Priority.High;
+
+        unequal.ShouldEqual(true);
     }
 
     [Test]
-    public void HashCodeMatchesForEqualInstances()
+    public void EqualValuesShareHashCode()
     {
-        var a = new Priority(2, "Medium");
-        var b = new Priority(2, "Medium");
+        var priority = Priority.Medium;
 
-        a.GetHashCode().ShouldBe(b.GetHashCode());
+        priority.GetHashCode().ShouldEqual(Priority.Medium.GetHashCode());
     }
 }

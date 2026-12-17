@@ -1,6 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿namespace GMForce.NDDD.Concepts;
 
-namespace GMForce.NDDD.Concepts;
 public abstract class Enumeration<T>(T value, string displayName) : IComparable where T : IComparable
 {
     public T Value { get; } = value;
@@ -9,18 +8,12 @@ public abstract class Enumeration<T>(T value, string displayName) : IComparable 
 
     public override string ToString() => DisplayName;
 
-    [ExcludeFromCodeCoverage]
     public int CompareTo(object? obj)
     {
-        if (obj == null)
-        {
-            throw new ArgumentNullException(nameof(obj));
-        }
-
+        ArgumentNullException.ThrowIfNull(obj);
         return Value.CompareTo(((Enumeration<T>)obj).Value);
     }
 
-    [ExcludeFromCodeCoverage]
     public override bool Equals(object? obj)
     {
         if (obj is Enumeration<T> otherValue)
@@ -36,13 +29,7 @@ public abstract class Enumeration<T>(T value, string displayName) : IComparable 
 
     public override int GetHashCode() => HashCode.Combine(Value);
 
-    public static bool operator ==(Enumeration<T> lhs, Enumeration<T> rhs)
-    {
-        return lhs is null ? rhs is null : lhs.Equals(rhs);
-    }
+    public static bool operator ==(Enumeration<T>? left, Enumeration<T>? right) => left?.Equals(right) ?? right is null;
 
-    public static bool operator !=(Enumeration<T> lhs, Enumeration<T> rhs)
-    {
-        return !(lhs == rhs);
-    }
+    public static bool operator !=(Enumeration<T>? left, Enumeration<T>? right) => !(left == right);
 }
