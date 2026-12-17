@@ -23,4 +23,4 @@ stages:
       releaseVariableGroup: Deploy   # holds the NuGet push key as NuGetApiKey
       dotnetVersion: 11.x
       buildSteps:
-        - template: Deployment/Templates/build.yaml@self   # a repository-qualified path starts at the root
+        - template: Templates/build.yaml@self   # resolved relative to this file
