@@ -13,6 +13,12 @@
         <PackageReference Include="NUnit3TestAdapter" />
     </ItemGroup>
     <ItemGroup>
+        <AssemblyAttribute Include="NUnit.Framework.ParallelizableAttribute">
+            <_Parameter1>NUnit.Framework.ParallelScope.Fixtures</_Parameter1>
+            <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+        </AssemblyAttribute>
+    </ItemGroup>
+    <ItemGroup>
         <ProjectReference Include="..\GMForce.NDDD\GMForce.NDDD.csproj" />
     </ItemGroup>
 </Project>
