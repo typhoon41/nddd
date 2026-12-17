@@ -1,5 +1,5 @@
 # Builds every push and PR; publishes GMForce.NDDD to nuget.org when a merge to main bumps <Version> in
-# GMForce.NDDD/GMForce.NDDD.csproj, after approval in the 'package-release' environment
+# GMForce.NDDD/GMForce.NDDD.csproj, after approval in the 'Publish to NuGet' environment
 # (toolkit release/docs/ADOPTING.md).
 
 trigger:
@@ -21,6 +21,7 @@ stages:
   - template: release/templates/stages/package-release.yml@toolkit
     parameters:
       releaseVariableGroup: Deploy   # holds the NuGet push key as NuGetApiKey
+      environment: Publish to NuGet  # approval, branch control and exclusive lock live on this environment
       dotnetVersion: 11.x
       buildSteps:
         - template: Templates/build.yaml@self   # resolved relative to this file
