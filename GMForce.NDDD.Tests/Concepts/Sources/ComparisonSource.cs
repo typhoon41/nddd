@@ -4,8 +4,8 @@ internal static class ComparisonSource
 {
     public static IEnumerable<TestCaseData> Cases =>
     [
-        new TestCaseData(new ComparisonData(Priority.Low, Priority.High, -1)).SetArgDisplayNames("lowerValueIsLess"),
-        new TestCaseData(new ComparisonData(Priority.Medium, Priority.Medium, 0)).SetArgDisplayNames("equalValueIsSame"),
-        new TestCaseData(new ComparisonData(Priority.High, Priority.Low, 1)).SetArgDisplayNames("higherValueIsGreater"),
+        new TestCaseData(new ComparisonData(Severity.Low, Severity.High, -1)).SetArgDisplayNames("lowerValueIsLess"),
+        new TestCaseData(new ComparisonData(Severity.Medium, Severity.Medium, 0)).SetArgDisplayNames("equalValueIsSame"),
+        new TestCaseData(new ComparisonData(Severity.High, Severity.Low, 1)).SetArgDisplayNames("higherValueIsGreater"),
     ];
 }
