@@ -11,4 +11,3 @@ global using GMForce.NDDD.Tests.Concepts.Models;
 global using GMForce.NDDD.Tests.Concepts.Sources;
 global using GMForce.NDDD.Tests.Persistance.Models;
 global using Microsoft.Extensions.Time.Testing;
-global using NUnit.Framework;
