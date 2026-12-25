@@ -5,7 +5,7 @@ internal sealed class EnumerationFixture
     [Test]
     public void ToStringReturnsDisplayName()
     {
-        var text = Priority.Medium.ToString();
+        var text = Severity.Medium.ToString();
 
         text.ShouldEqual("Medium");
     }
@@ -21,7 +21,7 @@ internal sealed class EnumerationFixture
     [Test]
     public void RejectsComparisonWithNull()
     {
-        Action act = () => _ = Priority.Low.CompareTo(null);
+        Action act = () => _ = Severity.Low.CompareTo(null);
 
         act.ShouldThrow<ArgumentNullException>();
     }
@@ -37,7 +37,7 @@ internal sealed class EnumerationFixture
     [Test]
     public void InequalityNegatesEquality()
     {
-        var unequal = Priority.Low != Priority.High;
+        var unequal = Severity.Low != Severity.High;
 
         unequal.ShouldEqual(true);
     }
@@ -45,8 +45,8 @@ internal sealed class EnumerationFixture
     [Test]
     public void EqualValuesShareHashCode()
     {
-        var priority = Priority.Medium;
+        var severity = Severity.Medium;
 
-        priority.GetHashCode().ShouldEqual(Priority.Medium.GetHashCode());
+        severity.GetHashCode().ShouldEqual(Severity.Medium.GetHashCode());
     }
 }

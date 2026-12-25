@@ -13,13 +13,14 @@ Repo: `https://github.com/typhoon41/nddd`
 ## Commands
 
 ```sh
-dotnet restore --locked-mode                          # fails when the library's packages.lock.json is out of date
+dotnet restore --locked-mode                          # fails when a packages.lock.json is out of date
 dotnet build --configuration Release --no-restore     # warnings are errors
 dotnet test --configuration Release --no-build        # NUnit, GMForce.NDDD.Tests
 dotnet pack GMForce.NDDD --configuration Release      # local check only; CI packs the release
 ```
 
 CI runs the same restore, build and test (`Deployment/Templates/build.yaml`) before the toolkit packs the package.
+After a package change, run `dotnet restore` and commit both lock files.
 
 ## Architecture
 
@@ -51,8 +52,19 @@ Contracts consumers implement: `IDomainEvent` (`Name`, `Data`), `IDispatchEvents
 - Every public type and member is API of a published package. Renaming, removing or changing the behavior of one, or
   dropping a target framework, is a breaking change (`feat!:` / `fix!:`), released as a major version.
 - Code and tests follow the `code-design`, `dotnet`, `testing` and `nunit` skills of the `conventions@toolkit` plugin.
-  `.editorconfig` and the analyzers (`TreatWarningsAsErrors`, `AnalysisLevel latest`) enforce the style.
+  `.editorconfig` and the analyzers (every rule on, warnings as errors, banned symbols) enforce the style.
+- `Directory.Build.props` below its project values, `Directory.Build.targets`, `.editorconfig` and `BannedSymbols*.txt`
+  come from the toolkit template: change them there and run `/conventions:dotnet-build` here.
 - Package versions live only in `Directory.Packages.props`; the library itself stays without dependencies.
+
+## Code analysis
+
+`Deployment/code-analysis.yml` only configures the shared template in
+[toolkit `analysis/`](https://github.com/typhoon41/toolkit/blob/main/analysis/README.md), which documents the tools, the
+parameters and where results show. It runs daily when `main` changed and weekly when code changed in the last 7 days.
+Change a tool or its version in toolkit, not here. Mutation testing there covers only code changed in the last 7 days
+and code covered by changed tests; `dotnet stryker` in `GMForce.NDDD.Tests` runs it on the whole library. SonarQube
+Cloud runs on `main` only.
 
 ## Releasing
 

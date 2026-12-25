@@ -1,16 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <IsTestProject>true</IsTestProject>
-        <IsPackable>false</IsPackable>
-        <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
-        <!-- CA1812: NUnit instantiates the internal fixtures through reflection. -->
-        <NoWarn>$(NoWarn);CA1812</NoWarn>
-    </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="coverlet.collector" PrivateAssets="all" />
         <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-        <PackageReference Include="Microsoft.NET.Test.Sdk" />
-        <PackageReference Include="NUnit" />
-        <PackageReference Include="NUnit3TestAdapter" />
     </ItemGroup>
     <ItemGroup>
         <AssemblyAttribute Include="NUnit.Framework.ParallelizableAttribute">
